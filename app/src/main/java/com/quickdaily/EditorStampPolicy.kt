@@ -13,13 +13,19 @@ object EditorStampPolicy {
     private val CUSTOM_TIME_FORMATTER =
         DateTimeFormatter.ofPattern("HH:mm", Locale.SIMPLIFIED_CHINESE)
 
-    /** 你的日期模板实际输出：### 📝【2026-12-26 周六】 */
-    fun customDateText(): String =
+    // 在时间戳/日期戳最上方自带一个空行
+    // 如果觉得空行不够，可以改成 "\n\n"
+    private const val LEADING_GAP = "\n"
+
+    fun customDateRaw(): String =
         "### 📝【${LocalDate.now().format(CUSTOM_DATE_FORMATTER)}】"
 
-    /** 你的时间模板实际输出：#### 【04:21】 */
-    fun customTimeText(): String =
+    fun customTimeRaw(): String =
         "#### 【${LocalDateTime.now().format(CUSTOM_TIME_FORMATTER)}】"
+
+    fun customDateText(): String = "$LEADING_GAP${customDateRaw()}"
+
+    fun customTimeText(): String = "$LEADING_GAP${customTimeRaw()}"
 
     /** 工具栏时间戳按钮 */
     fun toolbarTimestampInsertion(): String =
@@ -27,16 +33,16 @@ object EditorStampPolicy {
 
     fun timestampInsertion(format: String): String? = when (format) {
         "none" -> null
-        "time_only" -> "${DateUtil.nowTimeStr()} "
-        "time_only_seconds" -> "${DateUtil.nowTimeSecondsStr()} "
+        "time_only" -> "${customTimeText()} "
+        "time_only_seconds" -> "${customTimeText()} "
         "list" -> "- "
         "ordered" -> "1. "
-        "list_time" -> "- ${DateUtil.nowTimeStr()} "
-        "list_time_seconds" -> "- ${DateUtil.nowTimeSecondsStr()} "
-        "date_time" -> "${DateUtil.nowDateTimeChineseStr()} "
-        "list_date_time" -> "- ${DateUtil.nowDateTimeChineseStr()} "
-        "custom_template" -> "${customDateText()}\n${customTimeText()} "
-        else -> "${DateUtil.nowTimeStr()} "
+        "list_time" -> "$LEADING_GAP- ${customTimeRaw()} "
+        "list_time_seconds" -> "$LEADING_GAP- ${customTimeRaw()} "
+        "date_time" -> "$LEADING_GAP${customDateRaw()}\n${customTimeRaw()} "
+        "list_date_time" -> "$LEADING_GAP- ${customDateRaw()}\n${customTimeRaw()} "
+        "custom_template" -> "$LEADING_GAP${customDateRaw()}\n${customTimeRaw()} "
+        else -> "${customTimeText()} "
     }
 
     /** 工具栏日期戳按钮 */
