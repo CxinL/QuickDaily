@@ -13,9 +13,8 @@ object EditorStampPolicy {
     private val CUSTOM_TIME_FORMATTER =
         DateTimeFormatter.ofPattern("HH:mm", Locale.SIMPLIFIED_CHINESE)
 
-    // 在时间戳/日期戳最上方自带一个空行
-    // 如果觉得空行不够，可以改成 "\n\n"
-    private const val LEADING_GAP = "\n"
+    // \u200B 零宽空格防止 trim 把前面的换行裁掉；\n\n 用来生成空行
+    private const val LEADING_GAP = "\u200B\n\n"
 
     fun customDateRaw(): String =
         "### 📝【${LocalDate.now().format(CUSTOM_DATE_FORMATTER)}】"
