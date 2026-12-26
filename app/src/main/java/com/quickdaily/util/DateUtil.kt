@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
 object DateUtil {
 
@@ -56,13 +57,15 @@ object DateUtil {
      */
     fun convertObsidianFormat(format: String): String {
         return format
+            .replace("LTS", "HH:mm:ss")
+            .replace("LT", "HH:mm")
             .replace("dddd", "EEEE")
             .replace("ddd", "EEE")
             .replace("dd", "EEEEE")
             .replace("YYYY", "yyyy")
             .replace("WW", "ww")
             .replace("DD", "dd")
-            .replace("D", "d")   // 修复单个 D 在 Java 中变成“年内第几天”的问题
+            .replace("D", "d")
             .replace("YY", "yy")
     }
 
@@ -75,9 +78,6 @@ object DateUtil {
         return Regex("""[HhmsS]""").containsMatchIn(format)
     }
 
-    /**
-     * 用给定格式格式化日期/日期时间（支持 Templater 格式、日期偏移、[[ ]] 包裹）
-     */
     fun dateStr(format: String, daysOffset: Long = 0L): String {
         val parsed = parseTemplaterFormat(format)
         val javaFormat = convertObsidianFormat(parsed.format)
@@ -88,13 +88,13 @@ object DateUtil {
 
         val formatted = try {
             if (containsTimeToken(parsed.format)) {
-                baseDateTime.format(DateTimeFormatter.ofPattern(javaFormat))
+                baseDateTime.format(DateTimeFormatter.ofPattern(javaFormat, Locale.SIMPLIFIED_CHINESE))
             } else {
-                baseDate.format(DateTimeFormatter.ofPattern(javaFormat))
+                baseDate.format(DateTimeFormatter.ofPattern(javaFormat, Locale.SIMPLIFIED_CHINESE))
             }
         } catch (_: Exception) {
             try {
-                baseDateTime.format(DateTimeFormatter.ofPattern(javaFormat))
+                baseDateTime.format(DateTimeFormatter.ofPattern(javaFormat, Locale.SIMPLIFIED_CHINESE))
             } catch (_: Exception) {
                 baseDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
             }
@@ -105,41 +105,14 @@ object DateUtil {
 
     fun todayStr(format: String): String = dateStr(format)
 
-    /**
-     * 当前时间，可自定义格式，默认 HH:mm
-     */
-    fun nowTimeStr(format: String = "HH:mm"): String =
-        formatDateTimeNow(format, "HH:mm")
-
-    /**
-     * 当前时间（带秒），可自定义格式，默认 HH:mm:ss
-     */
-    fun nowTimeSecondsStr(format: String = "HH:mm:ss"): String =
-        formatDateTimeNow(format, "HH:mm:ss")
-
-    /**
-     * 当前日期时间，可自定义格式，默认 yyyy年M月d日 HH:mm
-     */
-    fun nowDateTimeChineseStr(format: String = "yyyy年M月d日 HH:mm"): String =
-        formatDateTimeNow(format, "yyyy年M月d日 HH:mm")
-
-    /**
-     * 通用当前日期时间格式化
-     */
-    fun nowDateTimeStr(format: String): String =
-        formatDateTimeNow(format, "yyyy-MM-dd HH:mm")
-
-    private fun formatDateTimeNow(rawFormat: String, defaultFormat: String): String {
-        val parsed = parseTemplaterFormat(rawFormat)
-        val javaFormat = convertObsidianFormat(parsed.format)
-        val keepWiki = shouldKeepWikiLink(rawFormat)
-
-        val value = try {
-            LocalDateTime.now().format(DateTimeFormatter.ofPattern(javaFormat))
-        } catch (_: Exception) {
-            LocalDateTime.now().format(DateTimeFormatter.ofPattern(defaultFormat))
-        }
-
-        return if (keepWiki) "[[$value]]" else value
+    fun nowTimeStr(): String {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
     }
+
+    fun nowTimeSecondsStr(): String {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+    }
+
+    fun nowDateTimeChineseStr(): String =
+        LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy年M月d日 HH:mm"))
 }
