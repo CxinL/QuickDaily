@@ -10,8 +10,8 @@ class EditorStampPolicyTest {
     fun toolbarTimestampUsesCustomTimeTemplate() {
         val value = EditorStampPolicy.toolbarTimestampInsertion()
         assertTrue(
-            "Expected zero-width + newlines + '#### 【HH:mm】 ', but was: $value",
-            Regex("""\u200B\n+#### 【\d{2}:\d{2}】 """).matches(value),
+            "Expected zero-width + newline + '#### 【HH:mm】 ', but was: $value",
+            Regex("""\u200B\n#### 【\d{2}:\d{2}】 """).matches(value),
         )
     }
 
@@ -19,8 +19,8 @@ class EditorStampPolicyTest {
     fun dateStampUsesCustomDateTemplate() {
         val value = EditorStampPolicy.dateInsertion()
         assertTrue(
-            "Expected zero-width + newlines + '### 📝【yyyy-MM-dd 星期】', but was: $value",
-            Regex("""\u200B\n+### 📝【\d{4}-\d{2}-\d{2} .+】""").matches(value),
+            "Expected zero-width + newline + '### 📝【yyyy-MM-dd 星期】', but was: $value",
+            Regex("""\u200B\n### 📝【\d{4}-\d{2}-\d{2} .+】""").matches(value),
         )
     }
 
@@ -30,7 +30,7 @@ class EditorStampPolicyTest {
         assertTrue(
             "Expected combined custom template, but was: $value",
             value != null &&
-                value.startsWith("\u200B") &&
+                value.startsWith("\u200B\n") &&
                 value.contains("### 📝【") &&
                 value.contains("#### 【"),
         )
