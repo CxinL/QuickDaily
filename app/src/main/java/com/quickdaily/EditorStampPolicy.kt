@@ -4,55 +4,35 @@ import com.quickdaily.util.DateUtil
 import androidx.compose.ui.text.TextRange
 
 object EditorStampPolicy {
-    /** Toolbar timestamp: 支持自定义格式，默认 24 小时制 HH:mm，后跟一个空格 */
-    fun toolbarTimestampInsertion(customTimeFormat: String? = null): String {
-        val fmt = customTimeFormat?.trim().takeUnless { it.isNullOrEmpty() } ?: "HH:mm"
-        return "${DateUtil.nowTimeStr(fmt)} "
-    }
+    private const val CUSTOM_DATE_PATTERN = "### 📝【yyyy-MM-DD ddd】"
+    private const val CUSTOM_TIME_PATTERN = "#### 【LT】"
 
-    fun timestampInsertion(
-        format: String,
-        customTimeFormat: String? = null,
-        customDateTimeFormat: String? = null,
-    ): String? = when (format) {
+    /** 工具栏时间戳按钮 */
+    fun toolbarTimestampInsertion(): String =
+        "${DateUtil.todayStr(CUSTOM_TIME_PATTERN)} "
+
+    fun timestampInsertion(format: String): String? = when (format) {
         "none" -> null
-        "time_only" -> {
-            val fmt = customTimeFormat?.trim().takeUnless { it.isNullOrEmpty() }
-            if (fmt != null) "${DateUtil.nowTimeStr(fmt)} " else "${DateUtil.nowTimeStr()} "
-        }
-        "time_only_seconds" -> {
-            val fmt = customTimeFormat?.trim().takeUnless { it.isNullOrEmpty() } ?: "HH:mm:ss"
-            "${DateUtil.nowTimeStr(fmt)} "
-        }
+        "time_only" -> "${DateUtil.nowTimeStr()} "
+        "time_only_seconds" -> "${DateUtil.nowTimeSecondsStr()} "
         "list" -> "- "
         "ordered" -> "1. "
-        "list_time" -> {
-            val fmt = customTimeFormat?.trim().takeUnless { it.isNullOrEmpty() }
-            if (fmt != null) "- ${DateUtil.nowTimeStr(fmt)} " else "- ${DateUtil.nowTimeStr()} "
+        "list_time" -> "- ${DateUtil.nowTimeStr()} "
+        "list_time_seconds" -> "- ${DateUtil.nowTimeSecondsStr()} "
+        "date_time" -> "${DateUtil.nowDateTimeChineseStr()} "
+        "list_date_time" -> "- ${DateUtil.nowDateTimeChineseStr()} "
+        "custom_template" -> buildString {
+            append(DateUtil.todayStr(CUSTOM_DATE_PATTERN))
+            append("\n")
+            append(DateUtil.todayStr(CUSTOM_TIME_PATTERN))
+            append(" ")
         }
-        "list_time_seconds" -> {
-            val fmt = customTimeFormat?.trim().takeUnless { it.isNullOrEmpty() } ?: "HH:mm:ss"
-            "- ${DateUtil.nowTimeStr(fmt)} "
-        }
-        "date_time" -> {
-            val fmt = customDateTimeFormat?.trim().takeUnless { it.isNullOrEmpty() }
-            if (fmt != null) "${DateUtil.nowTimeStr(fmt)} " else "${DateUtil.nowDateTimeChineseStr()} "
-        }
-        "list_date_time" -> {
-            val fmt = customDateTimeFormat?.trim().takeUnless { it.isNullOrEmpty() }
-            if (fmt != null) "- ${DateUtil.nowTimeStr(fmt)} " else "- ${DateUtil.nowDateTimeChineseStr()} "
-        }
-        else -> {
-            // 允许设置里直接填写自定义格式，例如 yyyy-MM-dd HH:mm
-            val custom = format.trim()
-            if (custom.isNotEmpty()) "${DateUtil.nowTimeStr(custom)} " else "${DateUtil.nowTimeStr()} "
-        }
+        else -> "${DateUtil.nowTimeStr()} "
     }
 
-    fun dateInsertion(customDateFormat: String? = null): String {
-        val fmt = customDateFormat?.trim().takeUnless { it.isNullOrEmpty() } ?: "YYYY-MM-DD"
-        return "${DateUtil.todayStr(fmt)} "
-    }
+    /** 工具栏日期戳按钮 */
+    fun dateInsertion(): String =
+        DateUtil.todayStr(CUSTOM_DATE_PATTERN)
 }
 
 enum class EditorStampAction {
