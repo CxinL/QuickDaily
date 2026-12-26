@@ -2,14 +2,28 @@ package com.quickdaily
 
 import com.quickdaily.util.DateUtil
 import androidx.compose.ui.text.TextRange
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 object EditorStampPolicy {
-    private const val CUSTOM_DATE_PATTERN = "### 📝【yyyy-MM-DD ddd】"
-    private const val CUSTOM_TIME_PATTERN = "#### 【LT】"
+    private val CUSTOM_DATE_FORMATTER =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd EEE", Locale.SIMPLIFIED_CHINESE)
+    private val CUSTOM_TIME_FORMATTER =
+        DateTimeFormatter.ofPattern("HH:mm", Locale.SIMPLIFIED_CHINESE)
+
+    /** 你的日期模板实际输出：### 📝【2026-12-26 周六】 */
+    fun customDateText(): String =
+        "### 📝【${LocalDate.now().format(CUSTOM_DATE_FORMATTER)}】"
+
+    /** 你的时间模板实际输出：#### 【04:21】 */
+    fun customTimeText(): String =
+        "#### 【${LocalDateTime.now().format(CUSTOM_TIME_FORMATTER)}】"
 
     /** 工具栏时间戳按钮 */
     fun toolbarTimestampInsertion(): String =
-        "${DateUtil.todayStr(CUSTOM_TIME_PATTERN)} "
+        "${customTimeText()} "
 
     fun timestampInsertion(format: String): String? = when (format) {
         "none" -> null
@@ -21,18 +35,13 @@ object EditorStampPolicy {
         "list_time_seconds" -> "- ${DateUtil.nowTimeSecondsStr()} "
         "date_time" -> "${DateUtil.nowDateTimeChineseStr()} "
         "list_date_time" -> "- ${DateUtil.nowDateTimeChineseStr()} "
-        "custom_template" -> buildString {
-            append(DateUtil.todayStr(CUSTOM_DATE_PATTERN))
-            append("\n")
-            append(DateUtil.todayStr(CUSTOM_TIME_PATTERN))
-            append(" ")
-        }
+        "custom_template" -> "${customDateText()}\n${customTimeText()} "
         else -> "${DateUtil.nowTimeStr()} "
     }
 
     /** 工具栏日期戳按钮 */
     fun dateInsertion(): String =
-        DateUtil.todayStr(CUSTOM_DATE_PATTERN)
+        customDateText()
 }
 
 enum class EditorStampAction {
